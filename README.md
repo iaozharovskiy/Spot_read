@@ -4,13 +4,29 @@ SpotRead lets you share individual open editor tabs with a local MCP client. Pic
 
 **0.3.0 developer preview.** Use disposable projects and synthetic data. The preview includes a local access test, VS Code bridge and Claude Desktop extension. A separate experimental macOS developer build checks a ChatGPT tunnel using a random status code only. See [runtime coverage](docs/compatibility.md) before testing.
 
-## Try it
+## Install on macOS
 
-1. Install the matching preview package on a test machine. On Windows look for **SpotRead Preview** in Start. On Mac open it from Applications. These local builds lack a verified publisher signature. Stop if your OS blocks installation.
+**[Инструкция на русском — установка, первый запуск и подключение редактора](docs/install-macos.md)**
+
+Open **Apple menu → About This Mac**. Choose the matching package from the 0.3.0 release assets or use a package supplied by the maintainer. If no packages are listed yet, the source archive alone requires [a local build](#build-and-test).
+
+| Mac | Installer |
+| --- | --- |
+| Apple silicon (M series) | `SpotRead-0.3.0-macOS-arm64.pkg` |
+| Intel | `SpotRead-0.3.0-macOS-x64.pkg` |
+
+> These preview packages lack Developer ID signing and Apple notarization. If macOS blocks installation or launch, stop and report the warning. Keep system protections enabled.
+
+1. Open the `.pkg`, follow the installer and launch **SpotRead Preview** from **Applications**.
 2. Open **Settings → Run access test**. The private, shared and paused checks use a synthetic source. No AI account is needed.
-3. **Show extensions** reveals the two bundled connectors. In VS Code use **Extensions → Install from VSIX**. Open a trusted disposable folder containing two text files and open both tabs.
-4. In SpotRead choose **Pair** beside VS Code. In the editor run **SpotRead: Pair with Desktop** and paste the private code. Never paste it into a chat. Repeat pairing separately for Claude Desktop using its MCPB settings, or run the generic stdio bridge below.
-5. Check one tab, then **Share selection** for the connected client. Ask it to list and read the selection. Change a line without saving and ask again. Try **Pause all** and **Revoke all**.
+
+Closing the window keeps the app in the menu bar. Use **Open SpotRead** to reopen it or **Quit SpotRead** to exit.
+
+### Optional editor and client setup
+
+1. **Show extensions** reveals the two bundled connectors. In VS Code use **Extensions → Install from VSIX**. Open a trusted disposable folder containing two text files and open both tabs.
+2. In SpotRead choose **Pair** beside VS Code. In the editor run **SpotRead: Pair with Desktop** and paste the private code. Never paste it into a chat. Repeat pairing separately for Claude Desktop using its MCPB settings, or run the generic stdio bridge below.
+3. Check one tab, then **Share selection** for the connected client. Ask it to list and read the selection. Change a line without saving and ask again. Try **Pause all** and **Revoke all**.
 
 Pairing permits local communication. Sharing permits reading. Each client session starts without grants. Adding a tab clears grants. Closing or renaming an item invalidates its handle. Reconnecting, quitting or reopening a tab requires fresh approval. **Remember new pairings** is opt-in. The VS Code extension stores its own credential in SecretStorage. Use **Forget** in the panel and **Disconnect This Editor** in VS Code to remove both ends.
 
