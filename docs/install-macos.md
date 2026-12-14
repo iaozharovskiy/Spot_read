@@ -4,14 +4,14 @@
 
 ## 1. Выберите пакет
 
-В меню **Apple → Об этом Mac** найдите строку «Чип» или «Процессор». В разделе **Releases → 0.3.0 → Assets** на GitHub выберите один файл.
+В меню **Apple → Об этом Mac** найдите строку «Чип» или «Процессор». Нажмите на подходящий файл в таблице. Скачивать исходный код для установки не нужно.
 
 | Что указано на Mac | Какой файл скачать |
 | --- | --- |
-| Чип Apple серии M | `SpotRead-0.3.0-macOS-arm64.pkg` |
-| Процессор Intel | `SpotRead-0.3.0-macOS-x64.pkg` |
+| Чип Apple серии M | [SpotRead-0.3.0-macOS-arm64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-arm64.pkg) |
+| Процессор Intel | [SpotRead-0.3.0-macOS-x64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-x64.pkg) |
 
-Если вам передали подходящий пакет напрямую, переходите к установке. Если в Releases ещё нет пакетов, дождитесь их публикации или запросите файл у автора. В архиве **Source code** лежат только исходники.
+[Страница релиза](https://github.com/iaozharovskiy/Spot_read/releases/tag/v0.3.0) · [Контрольные суммы SHA-256](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SHA256SUMS.txt)
 
 > Установщики этой тестовой версии не подписаны сертификатом Developer ID и не прошли нотариализацию Apple. Если macOS блокирует установку или запуск, остановитесь и сообщите автору версию macOS, тип процессора и текст предупреждения. Оставьте настройки защиты включёнными.
 

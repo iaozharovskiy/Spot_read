@@ -8,12 +8,14 @@ SpotRead lets you share individual open editor tabs with a local MCP client. Pic
 
 **[Инструкция на русском — установка, первый запуск и подключение редактора](docs/install-macos.md)**
 
-Open **Apple menu → About This Mac**. Choose the matching package from the 0.3.0 release assets or use a package supplied by the maintainer. If no packages are listed yet, the source archive alone requires [a local build](#build-and-test).
+Open **Apple menu → About This Mac**. Download the matching installer below. You can install the preview without cloning this repository or installing developer tools.
 
 | Mac | Installer |
 | --- | --- |
-| Apple silicon (M series) | `SpotRead-0.3.0-macOS-arm64.pkg` |
-| Intel | `SpotRead-0.3.0-macOS-x64.pkg` |
+| Apple silicon (M series) | [SpotRead-0.3.0-macOS-arm64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-arm64.pkg) |
+| Intel | [SpotRead-0.3.0-macOS-x64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-x64.pkg) |
+
+[Release notes](https://github.com/iaozharovskiy/Spot_read/releases/tag/v0.3.0) · [SHA-256 checksums](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SHA256SUMS.txt)
 
 > These preview packages lack Developer ID signing and Apple notarization. If macOS blocks installation or launch, stop and report the warning. Keep system protections enabled.
 
