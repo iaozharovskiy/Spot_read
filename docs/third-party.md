@@ -1,0 +1,3 @@
+# Distribution notices
+
+[Electron 45.7.0](https://github.com/electron/electron/releases/tag/v45.7.0) is unpacked from the matching upstream archive. Electron's license and Chromium notices travel with the application. Windows setup uses [NSIS](https://nsis.sourceforge.io/License) with zlib compression. The experimental macOS developer build additionally bundles [tunnel-client 0.0.23](https://github.com/openai/tunnel-client/releases/tag/v0.0.23) with the upstream license, NOTICE, dependency list and SPDX documents under Resources/Notices. Preview installers omit that binary. UI text uses platform fonts. No album artwork or third-party font files are embedded.

@@ -1,0 +1,11 @@
+{
+  "manifest_version":"0.3","name":"spotread-local","display_name":"SpotRead Local",
+  "version":"0.3.0","description":"Read only editor tabs explicitly shared from SpotRead on this computer.",
+  "author":{"name":"SpotRead contributors"},"license":"Apache-2.0",
+  "server":{"type":"node","entry_point":"server.cjs","mcp_config":{
+    "command":"node","args":["${__dirname}/server.cjs"],
+    "env":{"SPOTREAD_PAIRING":"${user_config.pairing}"}
+  }},
+  "user_config":{"pairing":{"title":"SpotRead pairing code","type":"string","required":true,"sensitive":true,
+    "description":"Generate a Claude Desktop code in SpotRead. Keep it private."}}
+}

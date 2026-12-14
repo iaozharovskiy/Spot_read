@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>SpotRead</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="tokens.css"></head>
+<body>
+<header><img src="mark.svg" width="21" height="25" alt=""><strong>SpotRead</strong><span id="accessState"></span><button id="contextNav">Settings</button></header>
+<main>
+<section id="contextPanel">
+<div class="source-head"><strong>Open tabs</strong><span id="total">0 selected</span><button id="refresh">Refresh</button></div>
+<input type="search" id="search" aria-label="Filter open tabs" placeholder="Find a tab…" maxlength="400">
+<div id="sources"></div>
+<div class="source-head"><strong>Connections</strong></div>
+<div id="pairs"></div>
+<label class="choice"><input type="checkbox" id="persist">Remember new pairings</label>
+<p id="restoreError" hidden>Some pairings failed to restore. Check Keychain or forget and pair again.</p>
+<div id="pairbox" hidden>
+<p id="pairhelp"></p>
+<input type="text" readonly id="paircode" aria-label="Private pairing code" autocomplete="off" spellcheck="false">
+<button id="hide">Hide code</button></div>
+<p id="sourceError" role="alert"></p>
+<div class="actions"><button id="pauseAll">Pause all</button><button id="revoke">Revoke all</button></div>
+<p>Includes unsaved edits. Adding a tab requires fresh approval.</p>
+</section>
+<section id="transportPanel" hidden>
+<div id="diagnostics">
+<h1>Local access</h1>
+<p>Check pairing, reading and pause with a sample document. Your files stay out of this test.</p>
+<button id="selftest" class="primary">Run access test</button>
+<p id="testResult" role="status"></p>
+<button id="connectors">Show extensions</button>
+<p>Install the VSIX in VS Code or the MCPB in Claude Desktop. Pair each one from the tabs screen.</p>
+</div>
+<div id="probe" hidden>
+<nav><button id="local">Local test</button><button id="hosted">ChatGPT</button></nav>
+<section id="idle">
+<h1 id="title"></h1><p id="subtitle"></p>
+<div id="localview">
+<div class="steps"><b>1</b><div>Start a private test server<em>Runs on this Mac with no account key.</em></div><b>2</b><div>Check the MCP response<em>SpotRead compares a fresh code on each run.</em></div><b>3</b><div>Stop or switch to ChatGPT<em>The local session closes before switching.</em></div></div>
+<button class="primary" id="start">Run local test</button></div>
+<form id="setup" hidden autocomplete="off">
+<label for="tid">Tunnel ID <button type="button" data-link="profile">Open Tunnels ↗</button></label>
+<input id="tid" type="password" placeholder="Separate SpotRead tunnel" required maxlength="110" autocomplete="off" spellcheck="false">
+<label for="key">Restricted API key <button type="button" data-link="keys">Open API keys ↗</button></label>
+<input id="key" type="password" placeholder="Tunnels Read + Use only" required maxlength="480" autocomplete="new-password" spellcheck="false">
+<label class="choice"><input type="checkbox" id="remember">Save securely and reconnect on launch</label>
+<p class="notice" id="notice">A session key is forgotten on quit.</p>
+<button type="submit" class="primary">Start private tunnel</button>
+</form>
+</section>
+<section id="running" hidden><h1 id="headline" aria-live="polite"></h1><p id="detail"></p>
+<div class="code" id="code"></div>
+<div class="checks"><div><span id="transport"></span><b id="poll"></b></div><div>MCP server<b id="mcp"></b></div><div id="callrow"><span id="request"></span><b id="called"></b></div></div>
+<button class="link" data-link="plugins" id="plugins">Open ChatGPT Plugins ↗</button>
+<div class="actions"><button id="pause">Pause</button><button id="stop">Stop and forget</button></div>
+</section>
+
+
+<button id="clear" class="link" hidden>Forget saved connection</button>
+</div>
+<label class="choice" id="loginRow"><input type="checkbox" id="login">Open at login</label>
+<p id="alert" role="alert" hidden></p>
+</section>
+</main>
+<footer id="scope">Read only · Selected tabs</footer>
+<script src="view.js"></script><script src="sources.js"></script></body></html>
