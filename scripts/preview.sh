@@ -17,6 +17,7 @@ esac
 mkdir -p "$build" "$project/dist/installers"
 out="$project/dist/installers"
 arch="${target#*-}"
+version="${VERSION:-0.4.0}"
 bash scripts/package-connectors.sh
 cd "$build"
 archive=electron-v45.7.0-$target.zip
@@ -45,7 +46,7 @@ if [[ "$target" == darwin-* ]]; then
   for field in CFBundleName CFBundleDisplayName; do
     /usr/libexec/PlistBuddy -c "Set :$field SpotRead Preview" "$plist"
   done
-  for entry in 'CFBundleExecutable SpotRead' 'CFBundleIdentifier dev.spotread.preview' 'CFBundleIconFile SpotRead.icns' 'CFBundleVersion 3' 'CFBundleShortVersionString 0.3.0'; do
+  for entry in 'CFBundleExecutable SpotRead' 'CFBundleIdentifier dev.spotread.preview' 'CFBundleIconFile SpotRead.icns' 'CFBundleVersion 4' "CFBundleShortVersionString $version"; do
     /usr/libexec/PlistBuddy -c "Set :$entry" "$plist"
   done
   for field in ElectronAsarIntegrity NSCameraUsageDescription NSMicrophoneUsageDescription NSBluetoothAlwaysUsageDescription NSBluetoothPeripheralUsageDescription NSAudioCaptureUsageDescription; do
@@ -68,7 +69,7 @@ cp tray*.png "$pkg/"
 cp SpotRead.iconset/icon_32x32.png "$pkg/icon.png"
 node "$project/scripts/grain.cjs" "$pkg/grain.png"
 node -e 'const fs=require("node:fs");fs.writeFileSync(process.argv[2],require("node:module").stripTypeScriptTypes(fs.readFileSync(process.argv[1],"utf8")))' "$project/packages/transport/lifecycle.cts" "$pkg/lifecycle.cjs"
-echo '{"name":"spotread-preview","productName":"SpotRead Preview","version":"0.3.0","preview":true,"main":"main.cjs"}' > "$pkg/package.json"
+echo "{\"name\":\"spotread-preview\",\"productName\":\"SpotRead Preview\",\"version\":\"$version\",\"preview\":true,\"main\":\"main.cjs\"}" > "$pkg/package.json"
 case "$target" in
  darwin-*)
   for lib in "$bundle"/Frameworks/*.framework "$bundle"/Frameworks/*.app; do
@@ -79,8 +80,8 @@ case "$target" in
   pkgbuild --analyze --root payload components.plist
   plutil -replace 0.BundleIsRelocatable -bool NO components.plist
   /usr/libexec/PlistBuddy -c 'Set :0:BundleOverwriteAction upgrade' components.plist
-  name="SpotRead-0.3.0-macOS-$arch.pkg"
-  pkgbuild --root payload --install-location /Applications --component-plist components.plist --identifier dev.spotread.preview --version 0.3.0 "$name"
+  name="SpotRead-$version-macOS-$arch.pkg"
+  pkgbuild --root payload --install-location /Applications --component-plist components.plist --identifier dev.spotread.preview --version "$version" "$name"
   pkgutil --expand-full "$name" expanded
   codesign --verify --deep --strict "expanded/Payload/SpotRead Preview.app"
   mv "$name" "$out/"
@@ -89,12 +90,12 @@ case "$target" in
   mv payload/electron.exe payload/SpotRead.exe
   cp "$project/scripts/setup.nsi" .
   node "$project/scripts/windows.cjs"
-  makensis -V2 "-DARCH=$arch" setup.nsi
-  mv "SpotRead-0.3.0-Windows-$arch.exe" "$out/"
+  makensis -V2 "-DARCH=$arch" "-DVERSION=$version" setup.nsi
+  mv "SpotRead-$version-Windows-$arch.exe" "$out/"
   ;;
  linux-*)
   mv payload/electron payload/spotread
   mv payload SpotRead
-  tar czf "$out/SpotRead-0.3.0-Linux-$arch.tar.gz" SpotRead
+  tar czf "$out/SpotRead-$version-Linux-$arch.tar.gz" SpotRead
   ;;
 esac

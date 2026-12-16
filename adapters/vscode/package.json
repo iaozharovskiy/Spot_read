@@ -1,7 +1,7 @@
 {
   "name":"spotread-bridge","publisher":"spotread-local","displayName":"SpotRead Bridge",
   "description":"Make workspace text tabs available for selection in the local SpotRead desktop app.",
-  "license":"Apache-2.0","version":"0.3.0","engines":{"vscode":"^1.90.0"},
+  "license":"Apache-2.0","version":"0.4.0","engines":{"vscode":"^1.90.0"},
   "extensionKind":["ui"],"main":"./extension.cjs","activationEvents":["onStartupFinished"],
   "capabilities":{"untrustedWorkspaces":{"supported":false},"virtualWorkspaces":{"supported":false}},
   "contributes":{"commands":[

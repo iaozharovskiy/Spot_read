@@ -1,0 +1,137 @@
+name: Release SpotRead (macOS + Windows)
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g. 0.4.0)'
+        required: true
+        default: '0.4.0'
+      publish:
+        description: 'Create/update GitHub Release for v<version>'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  meta:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+      publish: ${{ steps.ver.outputs.publish }}
+    steps:
+      - id: ver
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            tag="${GITHUB_REF_NAME}"
+            ver="${tag#v}"
+            pub="true"
+          else
+            ver="${{ github.event.inputs.version }}"
+            ver="${ver#v}"
+            tag="v${ver}"
+            pub="${{ github.event.inputs.publish }}"
+          fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "publish=$pub" >> "$GITHUB_OUTPUT"
+
+  build-mac:
+    needs: meta
+    strategy:
+      matrix:
+        target: [darwin-arm64, darwin-x64]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - name: Build dev bundle and run tests
+        if: matrix.target == 'darwin-arm64'
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: |
+          bash scripts/build-mac.sh "${{ runner.temp }}/spotread"
+          node --test tests/{settings,health,mcp,lifecycle,context,bridge,autoconfig,http-mcp}.cjs
+      - name: Build macOS preview installer
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: bash scripts/preview.sh "${{ runner.temp }}/spotread" "${{ matrix.target }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.target }}
+          path: dist/installers/SpotRead-*.pkg
+
+  build-windows:
+    needs: meta
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - name: Run Windows tests
+        if: matrix.arch == 'x64'
+        run: |
+          node scripts/package-connectors.cjs
+          node --test tests/settings.cjs tests/health.cjs tests/lifecycle.cjs tests/context.cjs tests/autoconfig.cjs tests/http-mcp.cjs
+      - name: Build Windows NSIS installer
+        env:
+          VERSION: ${{ needs.meta.outputs.version }}
+        run: node scripts/build-windows.cjs "${{ runner.temp }}/spotread" "${{ matrix.arch }}" "${{ needs.meta.outputs.version }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-win32-${{ matrix.arch }}
+          path: dist/installers/SpotRead-*.exe
+
+  publish:
+    needs: [meta, build-mac, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-assets
+        run: |
+          sha256sum SpotRead-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SpotRead-${{ needs.meta.outputs.version }}-all-installers
+          path: release-assets/*
+      - name: Publish GitHub Release
+        if: needs.meta.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.meta.outputs.tag }}
+          VERSION: ${{ needs.meta.outputs.version }}
+          TARGET_SHA: ${{ github.sha }}
+        working-directory: release-assets
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" SpotRead-* SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" SpotRead-* SHA256SUMS.txt \
+              --target "$TARGET_SHA" \
+              --title "SpotRead $VERSION Preview (macOS + Windows)" \
+              --generate-notes
+          fi

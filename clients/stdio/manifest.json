@@ -1,6 +1,6 @@
 {
   "manifest_version":"0.3","name":"spotread-local","display_name":"SpotRead Local",
-  "version":"0.3.0","description":"Read only editor tabs explicitly shared from SpotRead on this computer.",
+  "version":"0.4.0","description":"Read only editor tabs explicitly shared from SpotRead on this computer.",
   "author":{"name":"SpotRead contributors"},"license":"Apache-2.0",
   "server":{"type":"node","entry_point":"server.cjs","mcp_config":{
     "command":"node","args":["${__dirname}/server.cjs"],

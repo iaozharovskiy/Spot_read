@@ -38,7 +38,8 @@ cp LICENSE LICENSES.chromium.html "$resources/Notices/"
 cp transport/LICENSE "$resources/Notices/Tunnel-LICENSE"
 cp transport/NOTICE transport/*licenses.txt transport/*.spdx.json "$resources/Notices/"
 node -e 'const fs=require("node:fs");fs.writeFileSync(process.argv[2],require("node:module").stripTypeScriptTypes(fs.readFileSync(process.argv[1],"utf8")))' "$project/packages/transport/lifecycle.cts" "$package/lifecycle.cjs"
-echo '{"name":"spotread","productName":"SpotRead","version":"0.3.0","main":"main.cjs"}' > "$package/package.json"
+version="${VERSION:-0.4.0}"
+echo "{\"name\":\"spotread\",\"productName\":\"SpotRead\",\"version\":\"$version\",\"main\":\"main.cjs\"}" > "$package/package.json"
 swift -module-cache-path "$build/Modules" "$project/scripts/icons.swift"
 node "$project/scripts/icns.cjs"
 cp SpotRead.icns "$resources/SpotRead.icns"
@@ -47,7 +48,7 @@ node "$project/scripts/grain.cjs" "$package/grain.png"
 for field in CFBundleExecutable CFBundleName CFBundleDisplayName; do
   /usr/libexec/PlistBuddy -c "Set :$field SpotRead" "$bundle/Info.plist"
 done
-for entry in 'CFBundleIdentifier dev.spotread.desktop' 'CFBundleIconFile SpotRead.icns' 'CFBundleVersion 3' 'CFBundleShortVersionString 0.3.0'; do
+for entry in 'CFBundleIdentifier dev.spotread.desktop' 'CFBundleIconFile SpotRead.icns' 'CFBundleVersion 4' "CFBundleShortVersionString $version"; do
   /usr/libexec/PlistBuddy -c "Set :$entry" "$bundle/Info.plist"
 done
 for field in ElectronAsarIntegrity NSCameraUsageDescription NSMicrophoneUsageDescription NSBluetoothAlwaysUsageDescription NSBluetoothPeripheralUsageDescription NSAudioCaptureUsageDescription; do

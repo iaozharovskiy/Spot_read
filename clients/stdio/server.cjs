@@ -53,7 +53,7 @@ function handle(line){
     initialized=true;
     const versions=['2025-11-25','2025-06-18','2025-03-26','2024-11-05'];
     return respond(id,{protocolVersion:versions.includes(params.protocolVersion)?params.protocolVersion:versions[0],
-      capabilities:{tools:{}},serverInfo:{name:'SpotRead Local',version:'0.3.0'}});
+      capabilities:{tools:{}},serverInfo:{name:'SpotRead Local',version:'0.4.0'}});
   }
   if(!initialized)return respond(id,undefined,{code:-32002,message:'Initialize first'});
   if(method==='tools/list')return respond(id,{tools});

@@ -173,7 +173,7 @@ class HttpMcpServer extends EventEmitter {
         result:{
           protocolVersion:version,
           capabilities:{tools:{}},
-          serverInfo:{name:'SpotRead HTTP',version:'0.3.0'}
+          serverInfo:{name:'SpotRead HTTP',version:'0.4.0'}
         }
       },entry.mcpSessionId);
     }

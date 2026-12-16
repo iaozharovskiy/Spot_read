@@ -65,7 +65,7 @@ func handle(_ bytes: Data) {
         emit(id, "result", [
             "protocolVersion": versions.contains(version) ? version : versions[0],
             "capabilities": ["tools": Object()],
-            "serverInfo": ["name": "spotread-probe", "version": "0.3.0"]
+            "serverInfo": ["name": "spotread-probe", "version": "0.4.0"]
         ])
     case "ping": emit(id, "result", [:])
     case _ where !initialized: reject(id, -32002, "Initialize first")

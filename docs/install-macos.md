@@ -6,12 +6,12 @@
 
 Откройте **Apple → Об этом Mac** и выберите пакет под ваш процессор:
 
-| Процессор | Файл для скачивания |
+| Процессор | Файл для скачивания (0.4.0 Preview) |
 | --- | --- |
-| Apple Silicon (M1–M4) | [SpotRead-0.3.0-macOS-arm64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-arm64.pkg) |
-| Intel | [SpotRead-0.3.0-macOS-x64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-x64.pkg) |
+| Apple Silicon (M1–M4) | [SpotRead-0.4.0-macOS-arm64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.4.0/SpotRead-0.4.0-macOS-arm64.pkg) |
+| Intel | [SpotRead-0.4.0-macOS-x64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.4.0/SpotRead-0.4.0-macOS-x64.pkg) |
 
-[Страница релиза](https://github.com/iaozharovskiy/Spot_read/releases/tag/v0.3.0) · [Контрольные суммы SHA-256](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SHA256SUMS.txt)
+[Страница релиза v0.4.0](https://github.com/iaozharovskiy/Spot_read/releases/tag/v0.4.0) · [Контрольные суммы SHA-256](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.4.0/SHA256SUMS.txt)
 
 > Пакеты preview не подписаны Developer ID и не нотариализованы Apple. Не отключайте системную защиту macOS; при блокировке сообщите автору версию macOS и текст предупреждения.
 

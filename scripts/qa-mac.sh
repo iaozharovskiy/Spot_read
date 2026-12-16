@@ -8,7 +8,7 @@ qa="$dest/SpotRead QA.app"
 ditto dist/SpotRead.app "$qa"
 dir="$qa/Contents/Resources/app"
 cp tests/electron-smoke.cjs "$dir/"
-printf '%s\n' '{"name":"spotread-qa","productName":"SpotRead QA","version":"0.3.0","main":"electron-smoke.cjs"}' > "$dir/package.json"
+printf '%s\n' '{"name":"spotread-qa","productName":"SpotRead QA","version":"0.4.0","main":"electron-smoke.cjs"}' > "$dir/package.json"
 for field in CFBundleName CFBundleDisplayName; do
   /usr/libexec/PlistBuddy -c "Set :$field SpotRead QA" "$qa/Contents/Info.plist"
 done

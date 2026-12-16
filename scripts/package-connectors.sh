@@ -16,10 +16,10 @@ cat > "$stage/vsix/[Content_Types].xml" <<'XML'
   <Override PartName="/extension/LICENSE" ContentType="text/plain"/>
 </Types>
 XML
-cat > "$stage/vsix/extension.vsixmanifest" <<'XML'
+cat > "$stage/vsix/extension.vsixmanifest" <<XML
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
   <Metadata>
-    <Identity Language="en-US" Id="spotread-bridge" Version="0.3.0" Publisher="spotread-local"/>
+    <Identity Language="en-US" Id="spotread-bridge" Version="${VERSION:-0.4.0}" Publisher="spotread-local"/>
     <DisplayName>SpotRead Bridge</DisplayName>
     <Description>Choose workspace text tabs in SpotRead.</Description>
     <Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="^1.90.0"/></Properties>

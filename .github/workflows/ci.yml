@@ -15,11 +15,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
+      - run: node scripts/package-connectors.cjs
       - run: node --test tests/settings.cjs tests/health.cjs tests/lifecycle.cjs tests/context.cjs tests/autoconfig.cjs tests/http-mcp.cjs
       - if: runner.os == 'Linux'
-        run: |
-          bash scripts/package-connectors.sh
-          node --test tests/bridge.cjs
+        run: node --test tests/bridge.cjs
+      - if: runner.os == 'Windows'
+        run: node scripts/build-windows.cjs "${{ runner.temp }}/spotread" x64
   mac:
     runs-on: macos-15
     steps:
@@ -29,9 +30,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
-      - run: bash scripts/build-mac.sh "$RUNNER_TEMP/spotread"
+      - run: bash scripts/build-mac.sh "${{ runner.temp }}/spotread"
       - run: node --test tests/{settings,health,mcp,lifecycle,context,bridge,autoconfig,http-mcp}.cjs
-      - run: bash scripts/preview.sh "$RUNNER_TEMP/spotread" darwin-arm64
+      - run: bash scripts/preview.sh "${{ runner.temp }}/spotread" darwin-arm64
   secrets:
     runs-on: ubuntu-latest
     steps:
@@ -41,7 +42,7 @@ jobs:
           persist-credentials: false
       - name: Scan history
         run: |
-          curl -fsSL --retry 2 -o "$RUNNER_TEMP/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
-          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
-          tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
-          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
+          curl -fsSL --retry 2 -o "${{ runner.temp }}/gitleaks.tgz" https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  ${{ runner.temp }}/gitleaks.tgz" | sha256sum -c -
+          tar xzf "${{ runner.temp }}/gitleaks.tgz" -C "${{ runner.temp }}" gitleaks
+          "${{ runner.temp }}/gitleaks" git --redact --no-banner .
