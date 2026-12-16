@@ -65,3 +65,37 @@ test('reject unsafe source metadata, stale responses and oversized buffers',asyn
  c.instances.get(meta.instance).read=async()=>null;
  await assert.rejects(call('read_selected_sources'),/stale_source/);
 });
+test('gemini and perplexity roles have independent epochs, grants and telemetry',async()=>{
+ let releasePerp;
+ const c=new Context();
+ const tok=randomUUID();
+ const inst=c.attach('vscode',token=>new Promise(resolve=>{
+   if(!releasePerp)releasePerp=()=>resolve({token,text:'independent text',revision:2,dirty:false});
+   else resolve({token,text:'independent text',revision:2,dirty:false});
+ }));
+ c.update(inst,{name:'Multi',sources:[{name:'notes.md',token:tok,bytes:16}]});
+ const [id]=[...c.index.keys()];
+ c.select(id,true);
+ const gSess=c.connect('gemini');
+ const pSess=c.connect('perplexity');
+ c.grant('gemini',true);
+ c.grant('perplexity',true);
+
+ const perpRead=c.request('perplexity',pSess,'read_source',{source_id:id});
+ // Revoking gemini must NOT invalidate perplexity's in-flight read.
+ c.grant('gemini',false);
+ releasePerp();
+ const res=await perpRead;
+ assert.equal(res.text,'independent text');
+
+ await assert.rejects(c.request('gemini',gSess,'read_source',{source_id:id}),/permission_denied/);
+ const v=c.view();
+ assert.equal(v.selectedBytes,16);
+ const pView=v.clients.find(x=>x.role==='perplexity');
+ const gView=v.clients.find(x=>x.role==='gemini');
+ assert.equal(pView.lastReadFilesCount,1);
+ assert.equal(pView.lastReadBytes,16);
+ assert(pView.lastReadAt);
+ assert.equal(gView.lastReadAt,null);
+ assert.equal(gView.lastError?.code,'permission_denied');
+});

@@ -7,9 +7,30 @@
 <main>
 <section id="contextPanel">
 <div class="source-head"><strong>Open tabs</strong><span id="total">0 selected</span><button id="refresh">Refresh</button></div>
+<div class="budget" id="budgetBox">
+  <div class="budget-head"><strong id="budgetText">Selected: 0 tabs · 0 KB / 256 KB (~0 tokens)</strong><span id="budgetNote"></span></div>
+  <progress id="budgetBar" max="262144" value="0"></progress>
+</div>
+<div id="emptySelectionHint" class="empty-hint" hidden>No tabs selected yet. Connected AI clients receive an empty source list until you check files below.</div>
 <input type="search" id="search" aria-label="Filter open tabs" placeholder="Find a tab…" maxlength="400">
 <div id="sources"></div>
 <div class="source-head"><strong>Connections</strong></div>
+<div id="clientCards" class="cards"></div>
+<div class="webbox" id="webBox">
+  <div class="web-head"><strong>Web Access (Gemini Web &amp; Perplexity Web)</strong><span id="webStatusPill" class="pill"><span class="dot" id="webDot"></span><span id="webStatusText">Off</span></span></div>
+  <p id="webHelp">Optional local Streamable HTTP endpoint (127.0.0.1) with per-client capability tokens. Instant pause rejection without dropping TCP.</p>
+  <div class="web-controls">
+    <label class="choice"><input type="checkbox" id="webEnabled">Enable Web Access</label>
+    <label class="choice"><input type="checkbox" id="webUseTunnel">Quick Tunnel (cloudflared)</label>
+  </div>
+  <div class="web-controls" id="webActions" hidden>
+    <button id="copyGeminiWeb">Copy Gemini Web URL</button>
+    <button id="copyPerplexityWeb">Copy Perplexity Web URL</button>
+    <button id="rotateGeminiWeb">Rotate Gemini token</button>
+    <button id="rotatePerplexityWeb">Rotate Perplexity token</button>
+  </div>
+  <p id="webError" class="card-meta err" hidden></p>
+</div>
 <div id="pairs"></div>
 <label class="choice"><input type="checkbox" id="persist">Remember new pairings</label>
 <p id="restoreError" hidden>Some pairings failed to restore. Check Keychain or forget and pair again.</p>
@@ -17,6 +38,15 @@
 <p id="pairhelp"></p>
 <input type="text" readonly id="paircode" aria-label="Private pairing code" autocomplete="off" spellcheck="false">
 <button id="hide">Hide code</button></div>
+<div id="exportbox" hidden>
+  <p id="exportTitle"></p>
+  <textarea id="exportContent" readonly aria-label="Client configuration snippet" spellcheck="false"></textarea>
+  <div class="export-actions">
+    <button id="copyExport" class="accent">Copy snippet</button>
+    <button id="copyCliExport" hidden>Copy CLI command</button>
+    <button id="hideExport">Hide</button>
+  </div>
+</div>
 <p id="sourceError" role="alert"></p>
 <div class="actions"><button id="pauseAll">Pause all</button><button id="revoke">Revoke all</button></div>
 <p>Includes unsaved edits. Adding a tab requires fresh approval.</p>
@@ -61,5 +91,6 @@
 <p id="alert" role="alert" hidden></p>
 </section>
 </main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <footer id="scope">Read only · Selected tabs</footer>
 <script src="view.js"></script><script src="sources.js"></script></body></html>

@@ -2,7 +2,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {newKey}=require('./channel.cjs');
-const roles=['vscode','claude','local'];
+const roles=['vscode','claude','gemini','perplexity','local'];
 
 function pairs(dir,storage,broker){
   function filename(role){
@@ -44,12 +44,23 @@ function pairs(dir,storage,broker){
     try{return await broker.open(role,key);}
     catch(e){if(keep)fs.rmSync(file,{force:true});throw e;}
   }
+  function keyOf(role){
+    if(!roles.includes(role))throw Error('Unknown role');
+    return broker.listeners.get(role)?.key||null;
+  }
+  async function ensure(role,keep){
+    const existing=keyOf(role);
+    if(existing)return existing;
+    const file=filename(role);
+    if(fs.existsSync(file))throw Error('Stored pairing unavailable');
+    return create(role,keep);
+  }
   async function forget(role){
     const file=filename(role);
     await broker.close(role);
     fs.rmSync(file,{force:true});
   }
   function state(){return roles.filter(role=>broker.listeners.has(role)||fs.existsSync(filename(role)));}
-  return {create,forget,state,restore};
+  return {create,ensure,keyOf,forget,state,restore};
 }
-module.exports={pairs};
+module.exports={pairs,roles};

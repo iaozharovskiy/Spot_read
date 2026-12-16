@@ -1,5 +1,10 @@
 'use strict';
-const {dial}=require('./channel.cjs');
+// Works under both system `node` and Electron with ELECTRON_RUN_AS_NODE=1.
+function loadChannel(){
+  try{return require('./channel.cjs');}
+  catch{return require('../../packages/core/channel.cjs');}
+}
+const {dial}=loadChannel();
 const key=process.env.SPOTREAD_PAIRING;delete process.env.SPOTREAD_PAIRING;
 const schemas=[
   ['list_selected_sources','List only the sources explicitly shared with this session.',{}],
@@ -27,6 +32,13 @@ function connect(){
 function respond(id,result,error){
   process.stdout.write(JSON.stringify({jsonrpc:'2.0',id,result,error})+'\n');
 }
+function formatError(error,message){
+  if(error==='SOURCE_READ_TIMEOUT'){
+    return JSON.stringify({error:'SOURCE_READ_TIMEOUT',
+      message:message||'Editor adapter did not respond within 5 seconds. Ask the user to check VS Code for an unresponsive buffer or modal dialog.'});
+  }
+  return error;
+}
 function handle(line){
   let request;
   try{request=JSON.parse(line);}catch{return respond(null,undefined,{code:-32700,message:'Parse error'});}
@@ -47,11 +59,14 @@ function handle(line){
   if(method==='tools/list')return respond(id,{tools});
   if(method!=='tools/call')return respond(id,undefined,{code:-32601,message:'Method not found'});
   if(!tools.some(t=>t.name===params.name))return respond(id,undefined,{code:-32602,message:'Unknown tool'});
-  const finish=({error,result})=>respond(id,{isError:!!error,content:[{type:'text',text:error||JSON.stringify(result)}]});
+  const finish=({error,message,result})=>respond(id,{
+    isError:!!error,
+    content:[{type:'text',text:error?formatError(error,message):JSON.stringify(result)}]
+  });
   if(!ready||pending)return finish({error:ready?'busy':'offline'});
-  const timer=setTimeout(()=>{pending?.({error:'timeout'});peer.close();},15000);
+  const timer=setTimeout(()=>{pending?.({error:'SOURCE_READ_TIMEOUT'});peer.close();},15000);
   pending=data=>{clearTimeout(timer);pending=null;finish(data);};
-  peer.send({id:++seq,op:params.name,args:params.arguments===undefined?{}:params.arguments});
+  peer.send({id:++seq,op:params.name,args:params.arguments===undefined?{}:params.arguments,gracefulLimit:true});
 }
 connect();
 let remainder='';

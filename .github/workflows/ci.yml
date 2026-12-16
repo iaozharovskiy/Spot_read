@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 24
-      - run: node --test tests/settings.cjs tests/health.cjs tests/lifecycle.cjs tests/context.cjs
+      - run: node --test tests/settings.cjs tests/health.cjs tests/lifecycle.cjs tests/context.cjs tests/autoconfig.cjs tests/http-mcp.cjs
       - if: runner.os == 'Linux'
         run: |
           bash scripts/package-connectors.sh
@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: 24
       - run: bash scripts/build-mac.sh "$RUNNER_TEMP/spotread"
-      - run: node --test tests/{settings,health,mcp,lifecycle,context,bridge}.cjs
+      - run: node --test tests/{settings,health,mcp,lifecycle,context,bridge,autoconfig,http-mcp}.cjs
       - run: bash scripts/preview.sh "$RUNNER_TEMP/spotread" darwin-arm64
   secrets:
     runs-on: ubuntu-latest

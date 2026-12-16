@@ -1,59 +1,78 @@
 # SpotRead
 
-SpotRead lets you share individual open editor tabs with a local MCP client. Pick the tabs, allow a particular client, then ask for the current text. The VS Code bridge reads unsaved edits on demand.
+**SpotRead** — локальное desktop-приложение (MCP-брокер контекста), которое передаёт выбранные открытые вкладки вашего редактора кода в ИИ-ассистенты (**Gemini**, **Perplexity**, **Claude** и любые локальные MCP-клиенты).
 
-**0.3.0 developer preview.** Use disposable projects and synthetic data. The preview includes a local access test, VS Code bridge and Claude Desktop extension. A separate experimental macOS developer build checks a ChatGPT tunnel using a random status code only. See [runtime coverage](docs/compatibility.md) before testing.
+### Зачем это нужно (коротко)
+- **Несохранённые правки в реальном времени:** ИИ читает актуальный буфер VS Code без необходимости постоянно нажимать `Cmd+S`.
+- **Точечный контроль вместо доступа ко всей папке:** по умолчанию ничего не выбрано — вы сами отмечаете галочкой 1–5 нужных вкладок (лимит 32 вкладки / 256 КБ с индикатором объёма и примерных токенов).
+- **Один контекст — разные ИИ:** можно одновременно подключить Gemini, Perplexity и Claude, разрешать или блокировать чтение для каждого отдельно и в любой момент нажать **Pause all** / **Revoke all** в трее.
+- **Только чтение и без лишних зависимостей:** ядро на чистом Node.js/Electron без сторонних npm-пакетов; ИИ не может менять файлы, запускать команды или читать неотмеченные вкладки.
 
-## Install on macOS
+---
 
-**[Инструкция на русском — установка, первый запуск и подключение редактора](docs/install-macos.md)**
+## Установка (macOS)
 
-Open **Apple menu → About This Mac**. Download the matching installer below. You can install the preview without cloning this repository or installing developer tools.
+Подробная пошаговая памятка: [docs/install-macos.md](docs/install-macos.md)
 
-| Mac | Installer |
+Откройте **Apple → Об этом Mac** и скачайте установщик под свой процессор (клонировать репозиторий не нужно):
+
+| Процессор Mac | Установщик (0.3.0 Preview) |
 | --- | --- |
-| Apple silicon (M series) | [SpotRead-0.3.0-macOS-arm64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-arm64.pkg) |
+| Apple Silicon (M1–M4) | [SpotRead-0.3.0-macOS-arm64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-arm64.pkg) |
 | Intel | [SpotRead-0.3.0-macOS-x64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SpotRead-0.3.0-macOS-x64.pkg) |
 
-[Release notes](https://github.com/iaozharovskiy/Spot_read/releases/tag/v0.3.0) · [SHA-256 checksums](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SHA256SUMS.txt)
+[Релиз v0.3.0](https://github.com/iaozharovskiy/Spot_read/releases/tag/v0.3.0) · [SHA-256](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.3.0/SHA256SUMS.txt)
 
-> These preview packages lack Developer ID signing and Apple notarization. If macOS blocks installation or launch, stop and report the warning. Keep system protections enabled.
+> **Важно:** preview-пакеты пока не подписаны Developer ID и не нотариализованы Apple. Если macOS предупредит о неизвестном разработчике — не отключайте системную защиту без понимания рисков. Для проверки используйте тестовые проекты без реальных секретов.
 
-1. Open the `.pkg`, follow the installer and launch **SpotRead Preview** from **Applications**.
-2. Open **Settings → Run access test**. The private, shared and paused checks use a synthetic source. No AI account is needed.
+1. Запустите `.pkg`, завершите установку и откройте **SpotRead Preview** из «Программ».
+2. Откройте **Settings → Run access test** — встроенный тест на синтетическом файле проверит приватный режим, чтение и паузу (аккаунт ИИ не требуется).
+3. Закрытие окна сворачивает SpotRead в строку меню (иконка в трее). Для полного выхода выберите **Quit SpotRead**.
 
-Closing the window keeps the app in the menu bar. Use **Open SpotRead** to reopen it or **Quit SpotRead** to exit.
+---
 
-### Optional editor and client setup
+## Быстрый старт и использование
 
-1. **Show extensions** reveals the two bundled connectors. In VS Code use **Extensions → Install from VSIX**. Open a trusted disposable folder containing two text files and open both tabs.
-2. In SpotRead choose **Pair** beside VS Code. In the editor run **SpotRead: Pair with Desktop** and paste the private code. Never paste it into a chat. Repeat pairing separately for Claude Desktop using its MCPB settings, or run the generic stdio bridge below.
-3. Check one tab, then **Share selection** for the connected client. Ask it to list and read the selection. Change a line without saving and ask again. Try **Pause all** and **Revoke all**.
+### 1. Подключите VS Code
+1. В SpotRead откройте **Settings → Show extensions** и установите `SpotRead-VSCode.vsix` в VS Code (**Extensions → … → Install from VSIX…**).
+2. В SpotRead нажмите **Pair** рядом с **VS Code**, скопируйте одноразовый код.
+3. В VS Code нажмите `⌘⇧P` → **SpotRead: Pair with Desktop** и вставьте код (никогда не отправляйте код в чат).
 
-Pairing permits local communication. Sharing permits reading. Each client session starts without grants. Adding a tab clears grants. Closing or renaming an item invalidates its handle. Reconnecting, quitting or reopening a tab requires fresh approval. **Remember new pairings** is opt-in. The VS Code extension stores its own credential in SecretStorage. Use **Forget** in the panel and **Disconnect This Editor** in VS Code to remove both ends.
+### 2. Подключите ИИ-клиент
+- **Gemini CLI:** нажмите **Auto-Configure** в карточке **Gemini** — SpotRead сам аккуратно обновит `~/.gemini/settings.json` (создав резервную копию `.bak`) с запуском через встроенный Electron (`ELECTRON_RUN_AS_NODE=1`, глобальный `node` не нужен). Перезапустите Gemini CLI.
+- **Perplexity Desktop:** нажмите **Auto-Configure** в карточке **Perplexity** (или **Copy JSON** / **Create default config**, если приложение не найдено в стандартной папке). Перезапустите Perplexity.
+- **Gemini Web / Perplexity Web:** включите тумблер **Web Access** — поднимется локальный MCP Streamable HTTP (`127.0.0.1`) с персональным capability-токеном (и опциональным Quick Tunnel через `cloudflared`). Скопируйте URL кнопкой **Copy … Web URL**.
+- **Claude Desktop:** установите `SpotRead-Claude.mcpb` из **Settings → Show extensions** и вставьте код из **Pair** рядом с **Claude Desktop**.
 
-## Build and test
+### 3. Выберите вкладки и выдайте доступ
+1. Отметьте нужные файлы в списке **Open tabs** (вверху показан объём и примерное число токенов относительно лимита 256 КБ).
+2. Нажмите **Allow reading** / **Share selection** напротив нужного ИИ-клиента.
+3. Попросите ассистента прочитать выбранные файлы. После правки в VS Code без сохранения следующий запрос вернёт свежий текст.
+4. Нажмите **Pause all** (в том числе мгновенно и без зависания для Web-клиентов) или **Revoke all**, чтобы закрыть доступ.
 
-Use an Apple Silicon Mac with Node 24, Swift, Xcode command line tools, zip and unzip. The scripts fetch and hash-check versioned release archives. No npm install is required. Use a disposable build cache outside the checkout.
+---
+
+## Безопасность и ограничения
+- **Read-only MCP API:** только `list_selected_sources`, `read_source` и `read_selected_sources` — без записи, произвольных путей и выполнения команд.
+- **Явное согласие:** добавление новой вкладки, перезапуск клиента или закрытие вкладки сбрасывает активное разрешение.
+- **Приватность:** токены и коды спаривания маскируются (`sr_***`) и не попадают в логи/ошибки. Помните, что переданный текст отправляется провайдеру выбранного ИИ и не удаляется из истории чата после отзыва прав.
+- **Совместимость:** подробная матрица проверенных платформ и клиентов — в [docs/compatibility.md](docs/compatibility.md).
+
+---
+
+## Сборка и тесты из исходников
+
+Нужен Mac (Apple Silicon), Node 24, Swift, Xcode Command Line Tools, `zip`/`unzip`. `npm install` не требуется — скрипты скачивают фиксированные релизные архивы с проверкой SHA-256.
 
 ```bash
 cache="$(mktemp -d)"
 bash scripts/build-mac.sh "$cache"
-node --test tests/{settings,health,mcp,lifecycle,context,bridge}.cjs
+node --test tests/{settings,health,mcp,lifecycle,context,bridge,autoconfig,http-mcp}.cjs
 bash scripts/preview.sh "$cache" darwin-arm64
 ```
 
-The developer app is in `dist/SpotRead.app`. Preview installers go to `dist/installers`. Other preview targets are `darwin-x64`, `win32-x64`, `win32-arm64`, `linux-x64` and `linux-arm64`. Windows packaging needs NSIS 3 with makensis on PATH. Linux outputs experimental tar archives. Builds are repeatable from pinned inputs, with packaging timestamps and ad hoc signatures that can change between runs.
+Собранное dev-приложение появляется в `dist/SpotRead.app`, установщики — в `dist/installers`.
 
-For a local MCP client, run `bash scripts/package-connectors.sh`. Configure Node 24 with the absolute path to `dist/local-mcp/server.cjs` as its sole argument. Use the client's secret settings to inject the **Other local MCP** code as `SPOTREAD_PAIRING`. Keep credentials out of launch arguments and source control.
+[Архитектура (ADR 003)](docs/adr/003-local.md) · [Чеклист тестирования](docs/testing.md) · [Безопасность](SECURITY.md) · [Участие в разработке](CONTRIBUTING.md)
 
-## Trust boundaries
-
-- The panel displays workspace names and relative paths of eligible tabs after pairing. MCP lists only granted sources. Names and text can contain sensitive data. Filename filters are best effort.
-- Selected text goes to the client on request. The client can forward it to a cloud provider. Treat document content as untrusted. Revoking access cannot erase previous replies.
-- The local API offers `list_selected_sources`, `read_source` and `read_selected_sources`. No paths, commands or write requests are accepted. Limits are 32 tabs and 256 KiB combined UTF-8 per call.
-- A pairing code is a bearer credential. A paired process is not proof of a vendor identity. Never share a code or use real secrets for testing.
-
-[Architecture](docs/adr/003-local.md) · [Test and release checklist](docs/testing.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
-
-Original code is licensed under [Apache-2.0](LICENSE). Electron, Chromium, NSIS and the optional developer tunnel client retain their own [licenses](docs/third-party.md).
+Исходный код распространяется по лицензии [Apache-2.0](LICENSE). Сторонние компоненты сохраняют собственные [лицензии](docs/third-party.md).

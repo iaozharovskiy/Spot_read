@@ -32,7 +32,11 @@ function activate(context){
       if(sources.length>=500)break;
       if(!ids.has(id))ids.set(id,randomUUID());
       const doc=docs.get(id);
-      sources.push({token:ids.get(id),name,dirty:!!doc?.isDirty,revision:doc?.version??null});
+      let bytes=null;
+      if(doc&&!doc.isClosed){
+        try{bytes=Buffer.byteLength(doc.getText(),'utf8');}catch{bytes=null;}
+      }
+      sources.push({token:ids.get(id),name,dirty:!!doc?.isDirty,revision:doc?.version??null,bytes});
     }
     const label=(vscode.workspace.name||'Workspace').replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,128);
     peer.send({name:label||'Workspace',sources});
