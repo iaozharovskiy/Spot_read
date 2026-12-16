@@ -110,8 +110,13 @@ test('Perplexity Desktop missing on disk degrades gracefully and supports forceC
 test('stdio bridge launches via ELECTRON_RUN_AS_NODE=1 and serves gemini & perplexity roles independently',{timeout:15000},async t=>{
   const homeDir=tmpHome(t);
   const prevHome=process.env.HOME;
+  const prevProfile=process.env.USERPROFILE;
   process.env.HOME=homeDir;
-  t.after(()=>{process.env.HOME=prevHome;});
+  if(process.platform==='win32')process.env.USERPROFILE=homeDir;
+  t.after(()=>{
+    process.env.HOME=prevHome;
+    if(process.platform==='win32')process.env.USERPROFILE=prevProfile;
+  });
 
   const c=new Context(),broker=new Broker(c);
   t.after(()=>broker.stop());
@@ -130,10 +135,10 @@ test('stdio bridge launches via ELECTRON_RUN_AS_NODE=1 and serves gemini & perpl
   function launch(entry){
     const proc=spawn(entry.command,entry.args,{
       cwd:homeDir,
-      env:{HOME:homeDir,PATH:'/usr/bin:/bin',TMPDIR:homeDir,...entry.env}
+      env:{...process.env,HOME:homeDir,USERPROFILE:homeDir,TMPDIR:homeDir,...entry.env}
     });
-    t.after(()=>proc.kill());
     const lines=readline.createInterface({input:proc.stdout});
+    t.after(()=>{lines.close();proc.stdin.destroy();proc.kill();});
     let seq=0;
     async function rpc(method,params={}){
       const line=once(lines,'line',{signal:AbortSignal.timeout(6000)});
@@ -174,11 +179,13 @@ test('stdio bridge launches via ELECTRON_RUN_AS_NODE=1 and serves gemini & perpl
 test('redact masks pairing codes, capability tokens, bearer headers, and API keys',()=>{
   const pair=newKey();
   const cap='sr_'+newKey();
-  const sample=`Authorization: Bearer ${cap} SPOTREAD_PAIRING=${pair} key=sk-1234567890abcdef1234567890 tunnel_abcdefghijklmno`;
+  const fakeApiKey='sk-'+'x'.repeat(28);
+  const fakeTunnel='tunnel_'+'y'.repeat(16);
+  const sample=`Authorization: Bearer ${cap} SPOTREAD_PAIRING=${pair} key=${fakeApiKey} ${fakeTunnel}`;
   const clean=redact(sample,[pair,cap]);
   assert(!clean.includes(pair));
   assert(!clean.includes(cap));
-  assert(!clean.includes('sk-1234567890'));
-  assert(!clean.includes('tunnel_abcdefghijklmno'));
+  assert(!clean.includes(fakeApiKey));
+  assert(!clean.includes(fakeTunnel));
   assert(clean.includes('sr_***'));
 });

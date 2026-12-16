@@ -20,7 +20,13 @@ jobs:
       - if: runner.os == 'Linux'
         run: node --test tests/bridge.cjs
       - if: runner.os == 'Windows'
-        run: node scripts/build-windows.cjs "${{ runner.temp }}/spotread" x64
+        name: Ensure NSIS and build Windows installer
+        shell: pwsh
+        run: |
+          if (!(Get-Command makensis -ErrorAction SilentlyContinue) -and !(Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
+          node scripts/build-windows.cjs "${{ runner.temp }}/spotread" x64
   mac:
     runs-on: macos-15
     steps:

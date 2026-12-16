@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic test fixture string from earlier test commit in tests/autoconfig.cjs"
+condition = "AND"
+paths = ['''^tests/autoconfig\.cjs$''']
+regexes = ['''sk-1234567890abcdef1234567890''']

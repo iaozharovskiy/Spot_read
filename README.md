@@ -12,9 +12,12 @@
 
 ## Установка (macOS и Windows)
 
-Готовые установщики собираются автоматически из единой кодовой базы для обеих ОС — клонировать репозиторий не нужно.
+Готовые установщики собираются автоматически из единой кодовой базы для обеих ОС — клонировать репозиторий и ставить Node.js не нужно.
 
-| ОС | Архитектура | Установщик (v0.4.0 Preview) | Памятка |
+- **На Mac:** откройте **Apple → Об этом Mac** (строка «Чип» Apple M1–M4 или «Процессор» Intel).
+- **На Windows:** откройте **Параметры → Система → О системе** (строка «Тип системы» — почти на всех ПК это `x64`, на Snapdragon/Surface — `ARM64`).
+
+| ОС | Архитектура | Установщик (v0.4.0 Preview) | Подробная памятка |
 | --- | --- | --- | --- |
 | **macOS** | Apple Silicon (M1–M4) | [SpotRead-0.4.0-macOS-arm64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.4.0/SpotRead-0.4.0-macOS-arm64.pkg) | [docs/install-macos.md](docs/install-macos.md) |
 | **macOS** | Intel (x64) | [SpotRead-0.4.0-macOS-x64.pkg](https://github.com/iaozharovskiy/Spot_read/releases/download/v0.4.0/SpotRead-0.4.0-macOS-x64.pkg) | [docs/install-macos.md](docs/install-macos.md) |

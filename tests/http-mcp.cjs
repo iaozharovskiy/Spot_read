@@ -18,6 +18,7 @@ function postJson({port,path='/mcp',headers={},body}){
       port,
       path,
       method:'POST',
+      agent:false,
       headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(raw),...headers}
     },res=>{
       let data='';

@@ -89,6 +89,12 @@ jobs:
         run: |
           node scripts/package-connectors.cjs
           node --test tests/settings.cjs tests/health.cjs tests/lifecycle.cjs tests/context.cjs tests/autoconfig.cjs tests/http-mcp.cjs
+      - name: Ensure NSIS is installed
+        shell: pwsh
+        run: |
+          if (!(Get-Command makensis -ErrorAction SilentlyContinue) -and !(Test-Path "C:\Program Files (x86)\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
       - name: Build Windows NSIS installer
         env:
           VERSION: ${{ needs.meta.outputs.version }}

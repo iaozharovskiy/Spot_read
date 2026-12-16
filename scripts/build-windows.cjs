@@ -53,20 +53,28 @@ async function fetchArchive(cacheDir,arch){
 function extractZip(zipPath,outDir){
   fs.mkdirSync(outDir,{recursive:true});
   if(process.platform==='win32'){
-    // Windows 10/11 and GitHub windows-latest ship bsdtar which extracts zip natively and fast.
-    execFileSync('tar',['-xf',zipPath,'-C',outDir],{stdio:'inherit'});
+    // Use Windows System32 bsdtar explicitly (Git Bash GNU tar cannot extract .zip).
+    const winTar=path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe');
+    if(fs.existsSync(winTar)){
+      execFileSync(winTar,['-xf',zipPath,'-C',outDir],{stdio:'inherit'});
+    }else{
+      execFileSync('powershell.exe',['-NoProfile','-Command',
+        `Expand-Archive -LiteralPath '${zipPath.replaceAll("'","''")}' -DestinationPath '${outDir.replaceAll("'","''")}' -Force`],
+        {stdio:'inherit'});
+    }
   }else{
     execFileSync('unzip',['-qo',zipPath,'-d',outDir],{stdio:'inherit'});
   }
 }
 
 function findMakensis(){
+  const flag=process.platform==='win32'?'/':'-';
   const candidates=process.platform==='win32'
     ?['makensis.exe','C:\\Program Files (x86)\\NSIS\\makensis.exe','C:\\Program Files\\NSIS\\makensis.exe']
     :['makensis','/opt/homebrew/bin/makensis','/usr/local/bin/makensis'];
   for(const bin of candidates){
     try{
-      execFileSync(bin,['-VERSION'],{stdio:'ignore'});
+      execFileSync(bin,[`${flag}VERSION`],{stdio:'ignore'});
       return bin;
     }catch{}
   }
@@ -144,7 +152,8 @@ async function build({cacheDir,arch='x64',version=process.env.VERSION||'0.4.0'})
     if(!makensis){
       throw Error('NSIS (makensis) not found. Install NSIS 3 or run this script via GitHub Actions on windows-latest.');
     }
-    execFileSync(makensis,['-V2',`-DARCH=${arch}`,`-DVERSION=${version}`,'setup.nsi'],{cwd:stage,stdio:'inherit'});
+    const flag=process.platform==='win32'?'/':'-';
+    execFileSync(makensis,[`${flag}V2`,`${flag}DARCH=${arch}`,`${flag}DVERSION=${version}`,'setup.nsi'],{cwd:stage,stdio:'inherit'});
 
     const exeName=`SpotRead-${version}-Windows-${arch}.exe`;
     const srcExe=path.join(stage,exeName);
