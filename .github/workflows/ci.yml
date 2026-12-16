@@ -1,9 +1,13 @@
 name: Check SpotRead
 on: [push, pull_request, workflow_dispatch]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   portable:
+    timeout-minutes: 15
     strategy:
       matrix:
         os: [windows-latest, ubuntu-latest]

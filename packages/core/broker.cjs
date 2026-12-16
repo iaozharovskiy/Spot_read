@@ -86,7 +86,12 @@ class Broker {
     if(roles.includes(role))this.context.grant(role,false);
     else this.context.revoke();
     for(const peer of item.peers)peer.close();
-    await new Promise(resolve=>item.server.close(resolve));
+    item.server.unref?.();
+    await new Promise(resolve=>{
+      const guard=setTimeout(resolve,1000);
+      guard.unref?.();
+      item.server.close(()=>{clearTimeout(guard);resolve();});
+    });
   }
   async stop(){await Promise.all([...this.listeners.keys()].map(role=>this.close(role)));}
 }

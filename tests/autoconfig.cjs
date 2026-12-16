@@ -108,72 +108,83 @@ test('Perplexity Desktop missing on disk degrades gracefully and supports forceC
 });
 
 test('stdio bridge launches via ELECTRON_RUN_AS_NODE=1 and serves gemini & perplexity roles independently',{timeout:15000},async t=>{
-  const homeDir=tmpHome(t);
+  const homeDir=fs.mkdtempSync(path.join(process.platform==='darwin'?'/private/tmp':os.tmpdir(),'sr-auto-'));
   const prevHome=process.env.HOME;
   const prevProfile=process.env.USERPROFILE;
   process.env.HOME=homeDir;
   if(process.platform==='win32')process.env.USERPROFILE=homeDir;
-  t.after(()=>{
-    process.env.HOME=prevHome;
-    if(process.platform==='win32')process.env.USERPROFILE=prevProfile;
-  });
 
   const c=new Context(),broker=new Broker(c);
-  t.after(()=>broker.stop());
-  const tok=require('node:crypto').randomUUID();
-  const inst=c.attach('vscode',async token=>({token,text:'hello from editor buffer',revision:7,dirty:true}));
-  c.update(inst,{name:'Demo',sources:[{name:'app.js',token:tok,bytes:24}]});
-  const [sourceId]=[...c.index.keys()];
-  c.select(sourceId,true);
+  const procs=[];
+  try{
+    const tok=require('node:crypto').randomUUID();
+    const inst=c.attach('vscode',async token=>({token,text:'hello from editor buffer',revision:7,dirty:true}));
+    c.update(inst,{name:'Demo',sources:[{name:'app.js',token:tok,bytes:24}]});
+    const [sourceId]=[...c.index.keys()];
+    c.select(sourceId,true);
 
-  const bridgePath=path.resolve(__dirname,'../clients/stdio/server.cjs');
-  const geminiKey=await broker.open('gemini');
-  const perpKey=await broker.open('perplexity');
-  const gEntry=autoconfig.buildServerEntry({execPath:process.execPath,bridgePath,pairingKey:geminiKey});
-  const pEntry=autoconfig.buildServerEntry({execPath:process.execPath,bridgePath,pairingKey:perpKey});
+    const bridgePath=path.resolve(__dirname,'../clients/stdio/server.cjs');
+    const geminiKey=await broker.open('gemini');
+    const perpKey=await broker.open('perplexity');
+    const gEntry=autoconfig.buildServerEntry({execPath:process.execPath,bridgePath,pairingKey:geminiKey});
+    const pEntry=autoconfig.buildServerEntry({execPath:process.execPath,bridgePath,pairingKey:perpKey});
 
-  function launch(entry){
-    const proc=spawn(entry.command,entry.args,{
-      cwd:homeDir,
-      env:{...process.env,HOME:homeDir,USERPROFILE:homeDir,TMPDIR:homeDir,...entry.env}
-    });
-    const lines=readline.createInterface({input:proc.stdout});
-    t.after(()=>{lines.close();proc.stdin.destroy();proc.kill();});
-    let seq=0;
-    async function rpc(method,params={}){
-      const line=once(lines,'line',{signal:AbortSignal.timeout(6000)});
-      proc.stdin.write(JSON.stringify({jsonrpc:'2.0',id:++seq,method,params})+'\n');
-      return JSON.parse((await line)[0]).result;
+    function launch(entry){
+      const proc=spawn(entry.command,entry.args,{
+        cwd:homeDir,
+        env:{...process.env,HOME:homeDir,USERPROFILE:homeDir,TMPDIR:homeDir,...entry.env}
+      });
+      const lines=readline.createInterface({input:proc.stdout});
+      procs.push({proc,lines});
+      let seq=0;
+      async function rpc(method,params={}){
+        const line=once(lines,'line',{signal:AbortSignal.timeout(6000)});
+        proc.stdin.write(JSON.stringify({jsonrpc:'2.0',id:++seq,method,params})+'\n');
+        return JSON.parse((await line)[0]).result;
+      }
+      return {rpc};
     }
-    return {rpc};
+
+    const gClient=launch(gEntry);
+    const pClient=launch(pEntry);
+    await gClient.rpc('initialize',{protocolVersion:'2025-11-25'});
+    await pClient.rpc('initialize',{protocolVersion:'2025-11-25'});
+
+    for(let i=0;i<150;i++){
+      if(c.clients.has('gemini')&&c.clients.has('perplexity'))break;
+      await wait(20);
+    }
+    assert(c.clients.has('gemini')&&c.clients.has('perplexity'));
+
+    c.grant('gemini',true);
+    const gRes=await gClient.rpc('tools/call',{name:'read_selected_sources',arguments:{}});
+    assert.equal(gRes.isError,false);
+    assert.equal(JSON.parse(gRes.content[0].text)[0].text,'hello from editor buffer');
+
+    // Perplexity is not granted yet -> denied independently.
+    const pRes=await pClient.rpc('tools/call',{name:'read_selected_sources',arguments:{}});
+    assert.equal(pRes.isError,true);
+    assert.equal(pRes.content[0].text,'permission_denied');
+
+    // Telemetry recorded for gemini.
+    const gView=c.view().clients.find(x=>x.role==='gemini');
+    assert.equal(gView.lastReadFilesCount,1);
+    assert.equal(gView.lastReadBytes,24);
+    assert(gView.lastReadAt);
+  }finally{
+    for(const {proc,lines} of procs){
+      lines.close();
+      proc.stdin.end();
+      if(proc.exitCode===null&&proc.signalCode===null){
+        proc.kill();
+        await Promise.race([once(proc,'exit').catch(()=>{}),wait(1000)]);
+      }
+    }
+    await broker.stop();
+    process.env.HOME=prevHome;
+    if(process.platform==='win32')process.env.USERPROFILE=prevProfile;
+    fs.rmSync(homeDir,{recursive:true,force:true});
   }
-
-  const gClient=launch(gEntry);
-  const pClient=launch(pEntry);
-  await gClient.rpc('initialize',{protocolVersion:'2025-11-25'});
-  await pClient.rpc('initialize',{protocolVersion:'2025-11-25'});
-
-  for(let i=0;i<150;i++){
-    if(c.clients.has('gemini')&&c.clients.has('perplexity'))break;
-    await wait(20);
-  }
-  assert(c.clients.has('gemini')&&c.clients.has('perplexity'));
-
-  c.grant('gemini',true);
-  const gRes=await gClient.rpc('tools/call',{name:'read_selected_sources',arguments:{}});
-  assert.equal(gRes.isError,false);
-  assert.equal(JSON.parse(gRes.content[0].text)[0].text,'hello from editor buffer');
-
-  // Perplexity is not granted yet -> denied independently.
-  const pRes=await pClient.rpc('tools/call',{name:'read_selected_sources',arguments:{}});
-  assert.equal(pRes.isError,true);
-  assert.equal(pRes.content[0].text,'permission_denied');
-
-  // Telemetry recorded for gemini.
-  const gView=c.view().clients.find(x=>x.role==='gemini');
-  assert.equal(gView.lastReadFilesCount,1);
-  assert.equal(gView.lastReadBytes,24);
-  assert(gView.lastReadAt);
 });
 
 test('redact masks pairing codes, capability tokens, bearer headers, and API keys',()=>{
